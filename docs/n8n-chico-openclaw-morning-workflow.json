@@ -1,0 +1,61 @@
+[
+  {
+    "id": "chico-openclaw-morning-v1",
+    "name": "Chico OpenClaw Morning",
+    "active": true,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "chico-openclaw-morning",
+          "responseMode": "lastNode",
+          "options": {}
+        },
+        "id": "Webhook_1",
+        "name": "Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 1.1,
+        "position": [
+          260,
+          260
+        ],
+        "webhookId": "0b53c1f0-a9a8-4cf0-b672-f0f3e9fbf7bf"
+      },
+      {
+        "parameters": {
+          "jsCode": "const body = $json.body ?? $json;\nconst summaryText = String(body.summaryText || '').trim();\nconst payload = body.payload || {};\nconst tasks = Number(payload.tasksOpen || 0);\nconst appointments = Number(payload.appointmentsToday || 0);\nconst reminders = Number(payload.remindersToday || 0);\nconst focus = String(payload.nextAction || '').trim();\nconst lines = [\n  'OpenClaw morning briefing recebido.',\n  `Resumo: ${summaryText || 'sem resumo textual'}`,\n  `Prioridades do dia: ${appointments} compromisso(s), ${reminders} lembrete(s), ${tasks} tarefa(s) aberta(s).`,\n  focus ? `Foco sugerido: ${focus}` : 'Foco sugerido: começar pelo primeiro compromisso crítico do dia.',\n  'Ação recomendada: executar primeiro o item com hora marcada e só depois entrar em trabalho profundo.'\n];\nreturn [{ json: { ok: true, engine: 'openclaw-morning', message: lines.join('\\n'), summaryText, payload } }];"
+        },
+        "id": "Code_1",
+        "name": "Morning Briefing",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          620,
+          260
+        ]
+      }
+    ],
+    "connections": {
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "Morning Briefing",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate"
+    },
+    "staticData": null,
+    "meta": null,
+    "pinData": {},
+    "tags": []
+  }
+]

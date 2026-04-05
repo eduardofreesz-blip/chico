@@ -1,0 +1,65 @@
+{
+  "chico-web": {
+    "prod": {
+      "path": "/var/www/chico-web",
+      "preDeploy": "test -f .env || cp .env.production .env",
+      "branch": "main",
+      "install": "npm install",
+      "build": "npm run build",
+      "restart": "pm2 restart chico-web",
+      "healthUrl": "http://127.0.0.1:3000/health"
+    }
+  },
+  "chico-bot": {
+    "prod": {
+      "path": "/home/appuser/chico-bot",
+      "skipGit": false,
+      "branch": "main",
+      "install": "npm install",
+      "build": "npm run build",
+      "restart": "pm2 restart chico-bot",
+      "postDeploy": "pm2 save",
+      "healthUrl": "http://127.0.0.1:3210/health"
+    }
+  },
+  "chico": {
+    "prod": {
+      "path": "/home/eduardo-freesz-costa/Downloads/chico",
+      "skipGit": true,
+      "install": "npm install",
+      "build": "npm run build",
+      "restart": "pm2 restart chico --update-env || pm2 start npm --name chico -- start",
+      "healthUrl": "http://127.0.0.1:3210/api/summary?token=c462680ae84c3ac0d0d0e1d0db9ed6f367b5aaa7cc5d3def"
+    }
+  },
+  "next-site": {
+    "prod": {
+      "path": "/var/www/next-site",
+      "branch": "main",
+      "install": "npm install",
+      "build": "npm run build",
+      "restart": "pm2 restart next-site",
+      "healthUrl": "http://127.0.0.1:3001/api/health"
+    }
+  },
+  "node-api": {
+    "prod": {
+      "path": "/var/www/node-api",
+      "branch": "main",
+      "install": "npm install",
+      "build": "npm run build",
+      "restart": "pm2 restart node-api",
+      "healthUrl": "http://127.0.0.1:8080/health"
+    }
+  },
+  "static-site": {
+    "prod": {
+      "path": "/var/www/static-site",
+      "branch": "main",
+      "install": "npm install",
+      "build": "npm run build",
+      "restart": "sudo systemctl reload nginx",
+      "healthUrl": "https://site.exemplo.com/"
+    }
+  }
+}

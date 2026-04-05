@@ -1,0 +1,60 @@
+[
+  {
+    "id": "chico-openclaw-v1",
+    "name": "Chico OpenClaw",
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "chico-openclaw",
+          "responseMode": "lastNode",
+          "options": {}
+        },
+        "id": "Webhook_1",
+        "name": "Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 1.1,
+        "position": [
+          260,
+          260
+        ],
+        "webhookId": "ea2af87f-4b67-4e1d-abee-c1f88db9d7c4"
+      },
+      {
+        "parameters": {
+          "jsCode": "const body = $json.body ?? $json;\nconst text = String(body.text || '').trim();\nconst context = body.personalContext || {};\nconst tasks = Array.isArray(context.pendingTasks) ? context.pendingTasks : [];\nconst appointments = Array.isArray(context.todayAppointments) ? context.todayAppointments : [];\nconst reminders = Array.isArray(context.openReminders) ? context.openReminders : [];\nconst finances = Array.isArray(context.openFinances) ? context.openFinances : [];\nif (!text) {\n  return [{ json: { ok: false, message: 'text obrigatorio', engine: 'openclaw' } }];\n}\nconst now = Date.now();\nconst scored = [\n  ...appointments.map((item, index) => ({ kind: 'agenda', label: `Agenda: ${item.text} - ${item.dueAt}`, score: 100 - index })),\n  ...reminders.map((item, index) => {\n    const due = Date.parse(item.dueAt || '') || now;\n    const urgency = due <= now ? 95 : due - now < 6 * 60 * 60 * 1000 ? 90 : 70;\n    return { kind: 'lembrete', label: `Lembrete: ${item.text} - ${item.dueAt}`, score: urgency - index };\n  }),\n  ...finances.map((item, index) => ({ kind: 'financeiro', label: `Financeiro: ${item.kind} R$ ${Number(item.amount || 0).toFixed(2)} - ${item.note}`, score: 80 - index })),\n  ...tasks.map((item, index) => ({ kind: 'tarefa', label: `Tarefa: ${item.text}`, score: 60 - index })),\n].sort((a, b) => b.score - a.score);\nconst priorities = scored.slice(0, 5).map((item, index) => `${index + 1}. ${item.label}`);\nconst mode = String(context.mode || 'default');\nconst focus = scored[0]?.label || 'sem pendências críticas no contexto imediato';\nconst recommendation = /financeir|boleto|pagar|receber/.test(text.toLowerCase())\n  ? 'Recomendação operacional: resolver primeiro o financeiro que vence antes de reorganizar o restante.'\n  : /organiza|meu dia|rotina|prioridade/.test(text.toLowerCase())\n    ? 'Recomendação operacional: começar pelo que tem hora marcada, depois vencer pendência curta e só então entrar em tarefa longa.'\n    : 'Recomendação operacional: atacar primeiro o item com maior urgência e menor atrito de execução.';\nconst reply = [\n  `Modo OpenClaw ativo. Contexto atual: modo ${mode}.`,\n  `Leitura rápida: ${tasks.length} tarefas, ${appointments.length} compromissos hoje, ${reminders.length} lembretes, ${finances.length} itens financeiros abertos.`,\n  priorities.length ? `Prioridade sugerida:\\n${priorities.join('\\n')}` : 'Prioridade sugerida: sem pendências críticas no contexto imediato.',\n  recommendation,\n  `Próximo passo prático: começar por ${focus}.`\n].join('\\n');\nreturn [{ json: { ok: true, engine: 'openclaw', reply, message: reply, topPriority: focus } }];"
+        },
+        "id": "Code_1",
+        "name": "OpenClaw Compose",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          620,
+          260
+        ]
+      }
+    ],
+    "connections": {
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "OpenClaw Compose",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate"
+    },
+    "pinData": {},
+    "versionCounter": 1,
+    "tags": []
+  }
+]

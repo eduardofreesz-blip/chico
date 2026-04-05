@@ -1,0 +1,13 @@
+{
+  "base-api": {
+    "prod": {
+      "path": "/var/www/base-api",
+      "branch": "main",
+      "install": "npm install",
+      "build": "npm run build",
+      "restart": "pm2 restart base-api",
+      "health": "http://127.0.0.1:3101/health"
+    }
+  }
+}
+

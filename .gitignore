@@ -1,0 +1,17 @@
+node_modules/
+dist/
+auth/
+auth.backup-*/
+*.log
+.env
+.DS_Store
+*.pem
+package-lock.json
+chat_history/
+assistant_data/
+assistant_tmp/
+whatsapp-qr.svg
+whatsapp-qr.txt
+assistant.db
+assistant.db-shm
+assistant.db-wal

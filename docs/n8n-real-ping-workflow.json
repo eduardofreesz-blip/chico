@@ -1,0 +1,160 @@
+{
+  "id": "chico-real-ping-v2",
+  "name": "Chico Real Ping",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "chico-real-ping",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "Webhook_1",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.body.action || $json.action}}",
+              "operation": "equal",
+              "value2": "ping"
+            }
+          ]
+        }
+      },
+      "id": "If_1",
+      "name": "If Ping",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        520,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "boolean": [
+            {
+              "name": "ok",
+              "value": true
+            }
+          ],
+          "string": [
+            {
+              "name": "message",
+              "value": "pong do n8n"
+            },
+            {
+              "name": "action",
+              "value": "={{$json.body.action || $json.action}}"
+            },
+            {
+              "name": "remoteJid",
+              "value": "={{$json.body.remoteJid || $json.remoteJid || ''}}"
+            },
+            {
+              "name": "source",
+              "value": "={{$json.body.source || $json.source || ''}}"
+            }
+          ]
+        }
+      },
+      "id": "Set_1",
+      "name": "Build Pong",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        780,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "boolean": [
+            {
+              "name": "ok",
+              "value": true
+            }
+          ],
+          "string": [
+            {
+              "name": "message",
+              "value": "ação genérica recebida pelo n8n"
+            },
+            {
+              "name": "action",
+              "value": "={{$json.body.action || $json.action || ''}}"
+            },
+            {
+              "name": "flowKind",
+              "value": "={{$json.body.preview?.flowKind || $json.preview?.flowKind || 'integration'}}"
+            },
+            {
+              "name": "remoteJid",
+              "value": "={{$json.body.remoteJid || $json.remoteJid || ''}}"
+            },
+            {
+              "name": "source",
+              "value": "={{$json.body.source || $json.source || 'chico'}}"
+            }
+          ]
+        }
+      },
+      "id": "Set_2",
+      "name": "Unsupported",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        780,
+        340
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If Ping",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Ping": {
+      "main": [
+        [
+          {
+            "node": "Build Pong",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unsupported",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {},
+  "pinData": {},
+  "versionId": "1"
+}

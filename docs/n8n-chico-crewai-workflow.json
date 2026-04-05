@@ -1,0 +1,61 @@
+[
+  {
+    "id": "chico-crewai-v1",
+    "name": "Chico CrewAI",
+    "active": true,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "chico-crewai",
+          "responseMode": "lastNode",
+          "options": {}
+        },
+        "id": "Webhook_1",
+        "name": "Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 1.1,
+        "position": [
+          260,
+          260
+        ],
+        "webhookId": "0e0bdcfa-b701-4d87-bcb4-f1278b768e8f"
+      },
+      {
+        "parameters": {
+          "jsCode": "const body = $json.body ?? $json;\nconst text = String(body.text || '').trim();\nconst preview = body.preview || {};\nconst specialists = Array.isArray(preview.specialists) ? preview.specialists.map((item) => String(item)) : [];\nif (!text) {\n  return [{ json: { ok: false, message: 'text obrigatorio', engine: 'crewai' } }];\n}\nconst query = encodeURIComponent(text);\nlet ddg = null;\ntry {\n  ddg = await helpers.httpRequest({\n    url: `https://api.duckduckgo.com/?q=${query}&format=json&no_html=1&skip_disambig=1`,\n    json: true,\n  });\n} catch (error) {\n  ddg = null;\n}\nconst abstract = String(ddg?.AbstractText || '').trim();\nconst answer = String(ddg?.Answer || '').trim();\nconst heading = String(ddg?.Heading || text).trim();\nconst related = Array.isArray(ddg?.RelatedTopics) ? ddg.RelatedTopics : [];\nconst relatedTexts = related\n  .flatMap((item) => {\n    if (typeof item?.Text === 'string') return [item.Text];\n    if (Array.isArray(item?.Topics)) return item.Topics.map((sub) => sub?.Text).filter((value) => typeof value === 'string');\n    return [];\n  })\n  .filter(Boolean)\n  .slice(0, 3);\nconst evidence = [answer, abstract, ...relatedTexts].filter(Boolean);\nconst objective = String(preview.objective || 'produzir síntese colaborativa');\nconst opening = specialists.length\n  ? `Especialistas acionados: ${specialists.join(', ')}.`\n  : 'Especialistas acionados: researcher, analyst, writer.';\nconst reading = evidence.length\n  ? `Leitura dos especialistas: ${heading}${answer ? ` | resposta curta: ${answer}` : ''}${abstract ? ` | resumo: ${abstract}` : ''}`\n  : 'Leitura dos especialistas: não houve evidência externa estruturada; usar julgamento com validação incremental.';\nconst recommendation = /estrateg|planej|posicion|oferta|crescimento|venda|crm|lead/.test(text.toLowerCase())\n  ? 'Recomendação consolidada: reduzir para uma hipótese principal, uma oferta clara e uma próxima ação comercial mensurável.'\n  : /compare|compar|pesquis|analise|anális/.test(text.toLowerCase())\n    ? 'Recomendação consolidada: comparar opções por risco, velocidade e impacto antes da execução.'\n    : 'Recomendação consolidada: sintetizar o cenário em decisão prática com menor custo de erro.';\nconst next = evidence.length\n  ? `Próximo passo prático: validar primeiro este recorte usando \\\"${(relatedTexts[0] || heading || text).slice(0, 140)}\\\".`\n  : `Próximo passo prático: executar um teste pequeno e observável para \\\"${text.slice(0, 120)}\\\".`;\nconst reply = [opening, `Objetivo: ${objective}.`, reading, recommendation, next].join('\\n');\nreturn [{ json: { ok: true, engine: 'crewai', reply, message: reply, specialists, objective, heading, sources: ddg?.AbstractURL ? [ddg.AbstractURL] : [] } }];"
+        },
+        "id": "Code_1",
+        "name": "CrewAI Compose",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          620,
+          260
+        ]
+      }
+    ],
+    "connections": {
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "CrewAI Compose",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate"
+    },
+    "staticData": null,
+    "meta": null,
+    "pinData": {},
+    "tags": []
+  }
+]

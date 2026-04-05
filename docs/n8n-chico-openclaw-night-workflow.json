@@ -1,0 +1,61 @@
+[
+  {
+    "id": "chico-openclaw-night-v1",
+    "name": "Chico OpenClaw Night",
+    "active": true,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "chico-openclaw-night",
+          "responseMode": "lastNode",
+          "options": {}
+        },
+        "id": "Webhook_1",
+        "name": "Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 1.1,
+        "position": [
+          260,
+          260
+        ],
+        "webhookId": "53087d1f-c535-4e90-9e7d-fc42d1ee6858"
+      },
+      {
+        "parameters": {
+          "jsCode": "const body = $json.body ?? $json;\nconst summaryText = String(body.summaryText || '').trim();\nconst payload = body.payload || {};\nconst tasksDone = Number(payload.tasksDoneToday || 0);\nconst tasksOpen = Number(payload.tasksOpen || 0);\nconst tomorrow = String(payload.nextAction || '').trim();\nconst lines = [\n  'OpenClaw night briefing recebido.',\n  `Fechamento: ${summaryText || 'sem resumo textual'}`,\n  `Estado do fim do dia: ${tasksDone} tarefa(s) concluída(s) hoje e ${tasksOpen} ainda aberta(s).`,\n  tomorrow ? `Primeiro foco de amanhã: ${tomorrow}` : 'Primeiro foco de amanhã: revisar a próxima pendência mais concreta.',\n  'Ação recomendada: encerrar o dia com o próximo passo já definido para reduzir atrito amanhã.'\n];\nreturn [{ json: { ok: true, engine: 'openclaw-night', message: lines.join('\\n'), summaryText, payload } }];"
+        },
+        "id": "Code_1",
+        "name": "Night Briefing",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          620,
+          260
+        ]
+      }
+    ],
+    "connections": {
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "Night Briefing",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate"
+    },
+    "staticData": null,
+    "meta": null,
+    "pinData": {},
+    "tags": []
+  }
+]

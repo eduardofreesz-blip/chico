@@ -1,0 +1,169 @@
+{
+  "id": "chico-real-publish",
+  "name": "Chico Real Publish",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "chico-real-publish",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "Webhook_1",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.body.action || $json.action}}",
+              "operation": "equal",
+              "value2": "release"
+            }
+          ]
+        }
+      },
+      "id": "If_1",
+      "name": "If Release",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        520,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "executeOnce": true,
+        "command": "=node /home/eduardo-freesz-costa/Downloads/chico/ops/deploy-app.js \"{{$json.body.app || $json.app || ''}}\" \"{{$json.body.env || $json.env || ''}}\" \"{{$json.body.branch || $json.branch || ''}}\" \"{{$json.body.version || $json.version || ''}}\""
+      },
+      "id": "Execute_1",
+      "name": "Run Deploy Script",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        780,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "boolean": [
+            {
+              "name": "ok",
+              "value": true
+            }
+          ],
+          "string": [
+            {
+              "name": "message",
+              "value": "={{$json.stdout || 'deploy executado'}}"
+            },
+            {
+              "name": "stdout",
+              "value": "={{$json.stdout || ''}}"
+            },
+            {
+              "name": "stderr",
+              "value": "={{$json.stderr || ''}}"
+            }
+          ]
+        }
+      },
+      "id": "Set_1",
+      "name": "Build Deploy Response",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "boolean": [
+            {
+              "name": "ok",
+              "value": false
+            }
+          ],
+          "string": [
+            {
+              "name": "message",
+              "value": "acao de publicacao nao suportada nesse workflow"
+            },
+            {
+              "name": "action",
+              "value": "={{$json.body.action || $json.action || ''}}"
+            }
+          ]
+        }
+      },
+      "id": "Set_2",
+      "name": "Unsupported",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        780,
+        340
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If Release",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Release": {
+      "main": [
+        [
+          {
+            "node": "Run Deploy Script",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unsupported",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Deploy Script": {
+      "main": [
+        [
+          {
+            "node": "Build Deploy Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {},
+  "pinData": {},
+  "versionId": "1"
+}

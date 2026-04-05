@@ -1,0 +1,61 @@
+[
+  {
+    "id": "chico-openhands-v1",
+    "name": "Chico OpenHands",
+    "active": true,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "chico-openhands",
+          "responseMode": "lastNode",
+          "options": {}
+        },
+        "id": "Webhook_1",
+        "name": "Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 1.1,
+        "position": [
+          260,
+          260
+        ],
+        "webhookId": "dcf546e1-6faa-4a55-9260-d848f803b1d8"
+      },
+      {
+        "parameters": {
+          "jsCode": "const body = $json.body ?? $json;\nconst text = String(body.text || '').trim();\nconst preview = body.preview || {};\nconst diagnostics = body.diagnostics || {};\nconst lane = String(preview.lane || 'general-dev');\nconst actions = Array.isArray(preview.actions) ? preview.actions.map((item) => String(item)) : [];\nif (!text) {\n  return [{ json: { ok: false, message: 'text obrigatorio', engine: 'openhands' } }];\n}\nconst laneLabel = lane === 'bugfix' ? 'bugfix' : lane === 'feature' ? 'feature' : lane === 'automation' ? 'automation' : lane === 'deploy' ? 'deploy' : 'general-dev';\nconst commandHints = {\n  bugfix: ['rg -n \"erro|bug|falha\" .', 'npm run build', 'pm2 logs chico --lines 100'],\n  feature: ['rg -n \"rota|handler|component\" src apps', 'npm run build', 'pm2 restart chico --update-env'],\n  automation: ['pm2 logs n8n-local --lines 100', 'rg -n \"webhook|workflow\" docs ops src', 'curl -sS -X POST http://127.0.0.1:5678/webhook/chico-openhands -H \"Content-Type: application/json\" -d \"{}\"'],\n  deploy: ['pm2 ls', 'pm2 logs chico --lines 100', 'pm2 logs n8n-local --lines 100'],\n  'general-dev': ['rg -n \"TODO|FIXME|TODO:\" src apps docs', 'npm run build', 'git status --short'],\n};\nconst hints = commandHints[laneLabel] || commandHints['general-dev'];\nconst n8n = diagnostics.n8n || {};\nconst pm2Processes = Array.isArray(diagnostics.pm2Processes) ? diagnostics.pm2Processes : [];\nconst autoChecksRan = Array.isArray(diagnostics.autoChecksRan) ? diagnostics.autoChecksRan : [];\nconst pm2Summary = pm2Processes.length\n  ? pm2Processes.map((item) => `${item.name}:${item.status}:r${item.restarts}`).join(' | ')\n  : 'sem snapshot PM2';\nconst chicoLogs = String(diagnostics.chicoLogs || '').trim().split('\\n').slice(-6).join('\\n');\nconst n8nLogs = String(diagnostics.n8nLogs || '').trim().split('\\n').slice(-6).join('\\n');\nconst healthLines = [\n  `WhatsApp: ${String(diagnostics.connectionState || 'desconhecido')}`,\n  `Usuários ativos: ${Number(diagnostics.users || 0)}`,\n  `Pendências: ${Number(diagnostics.pendingActions || 0)}`,\n  `Logs alerta/exec/interação: ${Number(diagnostics.alertsLogged || 0)}/${Number(diagnostics.executionsLogged || 0)}/${Number(diagnostics.interactionsLogged || 0)}`,\n  `Arquivos locais db/auth/tmp: ${String(diagnostics.dbStatus || 'n/a')}/${String(diagnostics.authStatus || 'n/a')}/${String(diagnostics.tmpStatus || 'n/a')}`,\n  `n8n flow/order/alert/morning/night/pm2: ${n8n.flowWebhook ? 'on' : 'off'}/${n8n.orderWebhook ? 'on' : 'off'}/${n8n.alertWebhook ? 'on' : 'off'}/${n8n.morningWebhook ? 'on' : 'off'}/${n8n.nightWebhook ? 'on' : 'off'}/${n8n.pm2Webhook ? 'on' : 'off'}`,\n  `PM2 snapshot: ${pm2Summary}`,\n  autoChecksRan.length ? `Checks automáticos executados: ${autoChecksRan.join(' | ')}` : '',\n].filter(Boolean).join('\\n');\nconst looksLikeIncident = laneLabel === 'deploy' || laneLabel === 'bugfix' || /(incidente|rollback|caiu|fora do ar|falha|erro|bug|timeout|indisponivel|indisponível)/i.test(text);\nconst incidentSeverity = pm2Processes.some((item) => item.status !== 'online') || Number(diagnostics.pendingActions || 0) > 0 || String(diagnostics.connectionState || '') !== 'open'\n  ? 'alta'\n  : Number(diagnostics.alertsLogged || 0) > 0\n    ? 'media'\n    : 'baixa';\nconst incidentChecklist = looksLikeIncident\n  ? [\n      `Triagem de incidente: severidade ${incidentSeverity}.`,\n      '1. confirmar impacto atual no processo e no usuário.',\n      '2. verificar logs recentes de chico e n8n-local.',\n      '3. validar se o problema está em processo, webhook ou dado de entrada.',\n      '4. só depois aplicar restart, rollback ou patch.'\n    ].join('\\n')\n  : '';\nconst logContext = looksLikeIncident\n  ? [\n      chicoLogs ? `Logs chico (últimas linhas):\\n${chicoLogs}` : '',\n      n8nLogs ? `Logs n8n-local (últimas linhas):\\n${n8nLogs}` : '',\n    ].filter(Boolean).join('\\n')\n  : '';\nconst recommendation = laneLabel === 'deploy'\n  ? 'Implementação sugerida: validar processo, logs e webhooks vivos antes de qualquer mudança de rollout.'\n  : laneLabel === 'bugfix'\n    ? 'Implementação sugerida: reproduzir o erro, isolar a causa e aplicar a menor correção com validação objetiva.'\n    : laneLabel === 'automation'\n      ? 'Implementação sugerida: confirmar entrada, transformação e saída observável do fluxo antes de expandir o escopo.'\n      : laneLabel === 'feature'\n        ? 'Implementação sugerida: quebrar em estrutura mínima, contrato de entrada/saída e validação rápida.'\n        : 'Implementação sugerida: reduzir o pedido a escopo, mudança mínima e prova de funcionamento.';\nconst reply = [\n  `Lane OpenHands ativa: ${laneLabel}.`,\n  `Leitura técnica: o pedido exige foco em ${actions.length ? actions.join(', ') : 'análise, implementação e validação'}.`,\n  `Diagnóstico operacional atual:\\n${healthLines}`,\n  incidentChecklist,\n  logContext,\n  recommendation,\n  `Comandos sugeridos:\\n1. ${hints[0]}\\n2. ${hints[1]}\\n3. ${hints[2]}`,\n  `Próximo passo concreto: começar pelo menor teste observável para \\\"${text.slice(0, 120)}\\\".`\n].filter(Boolean).join('\\n');\nreturn [{ json: { ok: true, engine: 'openhands', reply, message: reply, lane: laneLabel, commands: hints, diagnosticsUsed: true, incidentMode: looksLikeIncident, severity: incidentSeverity } }];"
+        },
+        "id": "Code_1",
+        "name": "OpenHands Compose",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          620,
+          260
+        ]
+      }
+    ],
+    "connections": {
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "OpenHands Compose",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate"
+    },
+    "staticData": null,
+    "meta": null,
+    "pinData": {},
+    "tags": []
+  }
+]

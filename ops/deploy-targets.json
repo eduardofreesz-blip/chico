@@ -1,0 +1,32 @@
+{
+  "chico": {
+    "prod": {
+      "path": "/home/eduardo-freesz-costa/Downloads/chico",
+      "skipGit": true,
+      "install": "npm install",
+      "build": "npm run build",
+      "restart": "pm2 restart chico --update-env || pm2 start npm --name chico -- start",
+      "healthUrl": "http://127.0.0.1:3210/api/summary?token=c462680ae84c3ac0d0d0e1d0db9ed6f367b5aaa7cc5d3def"
+    }
+  },
+  "estoque": {
+    "prod": {
+      "path": "/home/eduardo-freesz-costa/Downloads/chico/apps/estoque",
+      "skipGit": true,
+      "install": "npm install",
+      "build": "npm run build",
+      "restart": "pm2 restart estoque || pm2 start npm --name estoque -- start",
+      "healthUrl": "http://127.0.0.1:3101/health"
+    }
+  },
+  "o-estoque": {
+    "prod": {
+      "path": "/home/eduardo-freesz-costa/Downloads/chico/apps/o-estoque",
+      "skipGit": true,
+      "install": "npm install",
+      "build": "npm run build",
+      "restart": "pm2 restart o-estoque || pm2 start npm --name o-estoque -- start",
+      "healthUrl": "http://127.0.0.1:3101/health"
+    }
+  }
+}

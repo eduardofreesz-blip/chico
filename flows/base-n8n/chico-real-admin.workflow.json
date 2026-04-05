@@ -1,0 +1,719 @@
+[
+  {
+    "id": "chico-real-admin",
+    "name": "Chico Real Admin",
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "chico-real-admin",
+          "responseMode": "lastNode",
+          "options": {}
+        },
+        "id": "Webhook_1",
+        "name": "Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 1.1,
+        "position": [
+          180,
+          300
+        ],
+        "webhookId": "1f67bf02-3d2a-4d4d-a9f6-1fef2618cc01"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "string": [
+              {
+                "value1": "={{$json.body.command || $json.command || $json.body.action || $json.action || ''}}",
+                "value2": "incident"
+              }
+            ]
+          }
+        },
+        "id": "If_Incident",
+        "name": "If Incident",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 1,
+        "position": [
+          420,
+          300
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "string": [
+              {
+                "value1": "={{$json.body.command || $json.command || $json.body.action || $json.action || ''}}",
+                "value2": "deploy"
+              }
+            ]
+          }
+        },
+        "id": "If_Deploy",
+        "name": "If Deploy",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 1,
+        "position": [
+          660,
+          420
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "string": [
+              {
+                "value1": "={{$json.body.command || $json.command || $json.body.action || $json.action || ''}}",
+                "value2": "rollback"
+              }
+            ]
+          }
+        },
+        "id": "If_Rollback",
+        "name": "If Rollback",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 1,
+        "position": [
+          900,
+          500
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "string": [
+              {
+                "value1": "={{$json.body.command || $json.command || $json.body.action || $json.action || ''}}",
+                "value2": "promote-release"
+              }
+            ]
+          }
+        },
+        "id": "If_Promote",
+        "name": "If Promote",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 1,
+        "position": [
+          1140,
+          580
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "string": [
+              {
+                "value1": "={{$json.body.command || $json.command || $json.body.action || $json.action || ''}}",
+                "value2": "observability"
+              }
+            ]
+          }
+        },
+        "id": "If_Observability",
+        "name": "If Observability",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 1,
+        "position": [
+          1380,
+          660
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "string": [
+              {
+                "value1": "={{$json.body.command || $json.command || $json.body.action || $json.action || ''}}",
+                "value2": "ping"
+              }
+            ]
+          }
+        },
+        "id": "If_Ping",
+        "name": "If Ping",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 1,
+        "position": [
+          1620,
+          740
+        ]
+      },
+      {
+        "parameters": {
+          "keepOnlySet": true,
+          "values": {
+            "boolean": [
+              {
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "string": [
+              {
+                "name": "message",
+                "value": "=incidente {{$json.body.payload.severity || $json.payload.severity || 'unknown'}} recebido para {{$json.body.target || $json.target || 'target-desconhecido'}}"
+              },
+              {
+                "name": "status",
+                "value": "incident_opened"
+              },
+              {
+                "name": "playbook",
+                "value": "incident-response"
+              },
+              {
+                "name": "recommendedNextStep",
+                "value": "=validar impacto no serviço {{$json.body.payload.service || $json.payload.service || 'desconhecido'}} e iniciar mitigação"
+              },
+              {
+                "name": "command",
+                "value": "incident"
+              },
+              {
+                "name": "scope",
+                "value": "={{$json.body.scope || $json.scope || 'incident'}}"
+              },
+              {
+                "name": "target",
+                "value": "={{$json.body.target || $json.target || ''}}"
+              },
+              {
+                "name": "service",
+                "value": "={{$json.body.payload.service || $json.payload.service || ''}}"
+              },
+              {
+                "name": "severity",
+                "value": "={{$json.body.payload.severity || $json.payload.severity || ''}}"
+              },
+              {
+                "name": "summary",
+                "value": "={{$json.body.payload.summary || $json.payload.summary || ''}}"
+              },
+              {
+                "name": "queueId",
+                "value": "={{$json.body.queueId || $json.queueId || ''}}"
+              },
+              {
+                "name": "auditRef",
+                "value": "=incident::{{$json.body.target || $json.target || 'target-desconhecido'}}::{{$json.body.queueId || $json.queueId || ''}}"
+              },
+              {
+                "name": "source",
+                "value": "={{$json.body.source || $json.source || 'chico-command-center'}}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "Set_Incident",
+        "name": "Ack Incident",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 2,
+        "position": [
+          660,
+          180
+        ]
+      },
+      {
+        "parameters": {
+          "keepOnlySet": true,
+          "values": {
+            "boolean": [
+              {
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "string": [
+              {
+                "name": "message",
+                "value": "=deploy confirmado para {{$json.body.target || $json.target || 'target-desconhecido'}} versão {{$json.body.payload.version || $json.payload.version || 'sem-versao'}}"
+              },
+              {
+                "name": "status",
+                "value": "deploy_acknowledged"
+              },
+              {
+                "name": "playbook",
+                "value": "release-deploy"
+              },
+              {
+                "name": "recommendedNextStep",
+                "value": "=executar smoke test no target {{$json.body.target || $json.target || 'target-desconhecido'}}"
+              },
+              {
+                "name": "command",
+                "value": "deploy"
+              },
+              {
+                "name": "target",
+                "value": "={{$json.body.target || $json.target || ''}}"
+              },
+              {
+                "name": "version",
+                "value": "={{$json.body.payload.version || $json.payload.version || ''}}"
+              },
+              {
+                "name": "queueId",
+                "value": "={{$json.body.queueId || $json.queueId || ''}}"
+              },
+              {
+                "name": "auditRef",
+                "value": "=deploy::{{$json.body.target || $json.target || 'target-desconhecido'}}::{{$json.body.queueId || $json.queueId || ''}}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "Set_Deploy",
+        "name": "Ack Deploy",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 2,
+        "position": [
+          900,
+          340
+        ]
+      },
+      {
+        "parameters": {
+          "keepOnlySet": true,
+          "values": {
+            "boolean": [
+              {
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "string": [
+              {
+                "name": "message",
+                "value": "=rollback confirmado para {{$json.body.target || $json.target || 'target-desconhecido'}} versão {{$json.body.payload.version || $json.payload.version || 'sem-versao'}}"
+              },
+              {
+                "name": "status",
+                "value": "rollback_acknowledged"
+              },
+              {
+                "name": "playbook",
+                "value": "release-rollback"
+              },
+              {
+                "name": "recommendedNextStep",
+                "value": "=confirmar restauração da versão anterior e revisar causa raiz"
+              },
+              {
+                "name": "command",
+                "value": "rollback"
+              },
+              {
+                "name": "target",
+                "value": "={{$json.body.target || $json.target || ''}}"
+              },
+              {
+                "name": "version",
+                "value": "={{$json.body.payload.version || $json.payload.version || ''}}"
+              },
+              {
+                "name": "reason",
+                "value": "={{$json.body.payload.reason || $json.payload.reason || ''}}"
+              },
+              {
+                "name": "queueId",
+                "value": "={{$json.body.queueId || $json.queueId || ''}}"
+              },
+              {
+                "name": "auditRef",
+                "value": "=rollback::{{$json.body.target || $json.target || 'target-desconhecido'}}::{{$json.body.queueId || $json.queueId || ''}}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "Set_Rollback",
+        "name": "Ack Rollback",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 2,
+        "position": [
+          1140,
+          420
+        ]
+      },
+      {
+        "parameters": {
+          "keepOnlySet": true,
+          "values": {
+            "boolean": [
+              {
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "string": [
+              {
+                "name": "message",
+                "value": "=promocao {{$json.body.payload.from || $json.payload.from || 'source-desconhecida'}} -> {{$json.body.payload.to || $json.payload.to || 'destino-desconhecido'}} confirmada para {{$json.body.target || $json.target || 'target-desconhecido'}}"
+              },
+              {
+                "name": "status",
+                "value": "promotion_acknowledged"
+              },
+              {
+                "name": "playbook",
+                "value": "release-promotion"
+              },
+              {
+                "name": "recommendedNextStep",
+                "value": "=monitorar métricas pós-promoção e validar estabilidade da release"
+              },
+              {
+                "name": "command",
+                "value": "promote-release"
+              },
+              {
+                "name": "target",
+                "value": "={{$json.body.target || $json.target || ''}}"
+              },
+              {
+                "name": "from",
+                "value": "={{$json.body.payload.from || $json.payload.from || ''}}"
+              },
+              {
+                "name": "to",
+                "value": "={{$json.body.payload.to || $json.payload.to || ''}}"
+              },
+              {
+                "name": "version",
+                "value": "={{$json.body.payload.version || $json.payload.version || ''}}"
+              },
+              {
+                "name": "queueId",
+                "value": "={{$json.body.queueId || $json.queueId || ''}}"
+              },
+              {
+                "name": "auditRef",
+                "value": "=promote-release::{{$json.body.target || $json.target || 'target-desconhecido'}}::{{$json.body.queueId || $json.queueId || ''}}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "Set_Promote",
+        "name": "Ack Promote",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 2,
+        "position": [
+          1380,
+          500
+        ]
+      },
+      {
+        "parameters": {
+          "keepOnlySet": true,
+          "values": {
+            "boolean": [
+              {
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "string": [
+              {
+                "name": "message",
+                "value": "=observability recebida para {{$json.body.target || $json.target || 'target-desconhecido'}}"
+              },
+              {
+                "name": "status",
+                "value": "observability_acknowledged"
+              },
+              {
+                "name": "playbook",
+                "value": "observability-review"
+              },
+              {
+                "name": "recommendedNextStep",
+                "value": "=coletar métricas, tracing e alertas do target {{$json.body.target || $json.target || 'target-desconhecido'}}"
+              },
+              {
+                "name": "command",
+                "value": "observability"
+              },
+              {
+                "name": "target",
+                "value": "={{$json.body.target || $json.target || ''}}"
+              },
+              {
+                "name": "queueId",
+                "value": "={{$json.body.queueId || $json.queueId || ''}}"
+              },
+              {
+                "name": "auditRef",
+                "value": "=observability::{{$json.body.target || $json.target || 'target-desconhecido'}}::{{$json.body.queueId || $json.queueId || ''}}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "Set_Observability",
+        "name": "Ack Observability",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 2,
+        "position": [
+          1620,
+          580
+        ]
+      },
+      {
+        "parameters": {
+          "keepOnlySet": true,
+          "values": {
+            "boolean": [
+              {
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "string": [
+              {
+                "name": "message",
+                "value": "=ping administrativo ok para {{$json.body.target || $json.target || 'target-desconhecido'}}"
+              },
+              {
+                "name": "status",
+                "value": "ping_ok"
+              },
+              {
+                "name": "playbook",
+                "value": "admin-ping"
+              },
+              {
+                "name": "recommendedNextStep",
+                "value": "=-"
+              },
+              {
+                "name": "command",
+                "value": "ping"
+              },
+              {
+                "name": "target",
+                "value": "={{$json.body.target || $json.target || ''}}"
+              },
+              {
+                "name": "queueId",
+                "value": "={{$json.body.queueId || $json.queueId || ''}}"
+              },
+              {
+                "name": "auditRef",
+                "value": "=ping::{{$json.body.target || $json.target || 'target-desconhecido'}}::{{$json.body.queueId || $json.queueId || ''}}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "Set_Ping",
+        "name": "Ack Ping",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 2,
+        "position": [
+          1860,
+          660
+        ]
+      },
+      {
+        "parameters": {
+          "keepOnlySet": true,
+          "values": {
+            "boolean": [
+              {
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "string": [
+              {
+                "name": "message",
+                "value": "=admin command {{$json.body.command || $json.command || $json.body.action || $json.action || 'unknown'}} recebido para {{$json.body.target || $json.target || 'target-desconhecido'}}"
+              },
+              {
+                "name": "status",
+                "value": "command_received"
+              },
+              {
+                "name": "playbook",
+                "value": "admin-generic"
+              },
+              {
+                "name": "recommendedNextStep",
+                "value": "=avaliar automação específica para {{$json.body.command || $json.command || $json.body.action || $json.action || 'unknown'}}"
+              },
+              {
+                "name": "command",
+                "value": "={{$json.body.command || $json.command || $json.body.action || $json.action || ''}}"
+              },
+              {
+                "name": "scope",
+                "value": "={{$json.body.scope || $json.scope || ''}}"
+              },
+              {
+                "name": "target",
+                "value": "={{$json.body.target || $json.target || ''}}"
+              },
+              {
+                "name": "queueId",
+                "value": "={{$json.body.queueId || $json.queueId || ''}}"
+              },
+              {
+                "name": "auditRef",
+                "value": "=generic::{{$json.body.target || $json.target || 'target-desconhecido'}}::{{$json.body.queueId || $json.queueId || ''}}"
+              },
+              {
+                "name": "source",
+                "value": "={{$json.body.source || $json.source || 'chico-command-center'}}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "Set_Default",
+        "name": "Ack Default",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 2,
+        "position": [
+          1860,
+          820
+        ]
+      }
+    ],
+    "connections": {
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "If Incident",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "If Incident": {
+        "main": [
+          [
+            {
+              "node": "Ack Incident",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "If Deploy",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "If Deploy": {
+        "main": [
+          [
+            {
+              "node": "Ack Deploy",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "If Rollback",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "If Rollback": {
+        "main": [
+          [
+            {
+              "node": "Ack Rollback",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "If Promote",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "If Promote": {
+        "main": [
+          [
+            {
+              "node": "Ack Promote",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "If Observability",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "If Observability": {
+        "main": [
+          [
+            {
+              "node": "Ack Observability",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "If Ping",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "If Ping": {
+        "main": [
+          [
+            {
+              "node": "Ack Ping",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Ack Default",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate"
+    },
+    "pinData": {},
+    "versionCounter": 1,
+    "tags": []
+  }
+]
